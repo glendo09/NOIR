@@ -1,0 +1,1163 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>NOIR | Perfumería</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+ --bg:#090909;
+ --panel:#111111;
+ --gold:#c9a45c;
+ --gold-light:#f0d69a;
+ --white:#f5f1e9;
+ --muted:#99938a;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:var(--bg);
+ color:var(--white);
+ font-family:Montserrat,sans-serif;
+ overflow-x:hidden;
+}
+
+body::before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:-1;
+ background:
+ radial-gradient(ellipse at 50% 10%,rgba(201,164,92,.10),transparent 55%),
+ radial-gradient(ellipse at 90% 90%,rgba(201,164,92,.04),transparent 45%);
+}
+
+button,input,textarea,select{font:inherit}
+
+button{cursor:pointer}
+
+header{
+ height:85px;
+ padding:0 7%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid rgba(201,164,92,.2);
+ position:relative;
+ z-index:5;
+ background:rgba(9,9,9,.88);
+ backdrop-filter:blur(15px);
+}
+
+.logo{
+ font-family:"Cormorant Garamond",serif;
+ font-size:35px;
+ letter-spacing:7px;
+ color:var(--gold-light);
+}
+
+.logo span{font-size:11px;letter-spacing:4px;display:block;text-align:center}
+
+.header-right{display:flex;align-items:center;gap:20px}
+
+.status{
+ color:#aaa;
+ font-size:9px;
+ letter-spacing:2px;
+}
+
+.creator-trigger{
+ background:none;
+ border:1px solid rgba(201,164,92,.4);
+ color:var(--gold);
+ width:35px;height:35px;
+ border-radius:50%;
+ font-size:13px;
+ transition:.3s;
+}
+
+.creator-trigger:hover{
+ background:var(--gold);
+ color:#000;
+ transform:rotate(90deg);
+}
+
+.hero{
+ min-height:410px;
+ padding:85px 20px 65px;
+ text-align:center;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ position:relative;
+ overflow:hidden;
+}
+
+.hero::before{
+ content:"";
+ position:absolute;
+ width:350px;height:350px;
+ border:1px solid rgba(201,164,92,.08);
+ border-radius:50%;
+ box-shadow:0 0 0 40px rgba(201,164,92,.015),
+ 0 0 0 90px rgba(201,164,92,.012);
+ animation:rotate 35s linear infinite;
+}
+
+@keyframes rotate{to{transform:rotate(360deg)}}
+
+.eyebrow{
+ color:var(--gold);
+ letter-spacing:6px;
+ font-size:10px;
+ margin-bottom:22px;
+}
+
+.hero h1{
+ font-family:"Cormorant Garamond",serif;
+ font-size:clamp(48px,8vw,92px);
+ font-weight:400;
+ line-height:1;
+ position:relative;
+ animation:appear 1.2s ease both;
+}
+
+.hero h1 span{color:var(--gold-light);font-style:italic}
+
+.hero p{
+ margin-top:25px;
+ color:#aaa;
+ font-size:11px;
+ letter-spacing:2px;
+ line-height:2;
+ max-width:430px;
+}
+
+.hero-line{
+ width:60px;
+ height:1px;
+ background:var(--gold);
+ margin-top:30px;
+}
+
+@keyframes appear{
+ from{opacity:0;transform:translateY(25px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.catalog{
+ padding:30px 0 90px;
+}
+
+.section-heading{
+ padding:0 7%;
+ display:flex;
+ align-items:end;
+ justify-content:space-between;
+ margin-bottom:30px;
+}
+
+.section-heading h2{
+ font-family:"Cormorant Garamond",serif;
+ font-size:38px;
+ font-weight:400;
+}
+
+.section-heading h2 span{color:var(--gold)}
+
+.section-heading p{
+ font-size:9px;
+ color:#888;
+ letter-spacing:2px;
+}
+
+.catalog-count{
+ color:var(--gold);
+ font-size:11px;
+}
+
+.products{
+ display:flex;
+ gap:22px;
+ overflow-x:auto;
+ padding:10px 7% 30px;
+ scroll-snap-type:x mandatory;
+ scrollbar-width:thin;
+ scrollbar-color:var(--gold) #222;
+}
+
+.products::-webkit-scrollbar{height:4px}
+.products::-webkit-scrollbar-thumb{background:var(--gold)}
+.products::-webkit-scrollbar-track{background:#222}
+
+.product{
+ flex:0 0 245px;
+ background:linear-gradient(145deg,#171717,#0d0d0d);
+ border:1px solid rgba(201,164,92,.15);
+ position:relative;
+ overflow:hidden;
+ scroll-snap-align:start;
+ transition:transform .45s,border-color .45s,box-shadow .45s;
+ animation:cardIn .7s ease both;
+}
+
+@keyframes cardIn{
+ from{opacity:0;transform:translateY(25px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.product:hover{
+ transform:translateY(-9px);
+ border-color:var(--gold);
+ box-shadow:0 18px 40px rgba(0,0,0,.4);
+}
+
+.product-image{
+ height:265px;
+ background:#151515;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ position:relative;
+}
+
+.product-image img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ transition:transform .7s;
+}
+
+.product:hover .product-image img{transform:scale(1.07)}
+
+.no-image{
+ font-family:"Cormorant Garamond",serif;
+ color:var(--gold);
+ font-size:20px;
+ letter-spacing:4px;
+}
+
+.tag{
+ position:absolute;
+ top:14px;left:14px;
+ padding:7px 10px;
+ font-size:8px;
+ font-weight:700;
+ letter-spacing:1.5px;
+ z-index:2;
+}
+
+.tag-EXCLUSIVO{background:#c49b48;color:#080808}
+.tag-CASUAL{background:#668b80;color:white}
+.tag-LIMITADO{background:#9c4141;color:white}
+.tag-PREMIUM{background:#7770b0;color:white}
+.tag-NUEVO{background:#4b85a3;color:white}
+.tag-CLASICO{background:#a18a6b;color:#080808}
+.tag-ARABESCO{background:#398c79;color:white}
+.tag-UNISEX{background:#777;color:white}
+.tag-default{background:#555;color:white}
+
+.product-info{padding:19px}
+
+.product-info h3{
+ font-family:"Cormorant Garamond",serif;
+ font-size:25px;
+ font-weight:500;
+ margin-bottom:8px;
+}
+
+.product-info .description{
+ font-size:10px;
+ color:#999;
+ line-height:1.7;
+ min-height:35px;
+}
+
+.product-bottom{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin-top:18px;
+ padding-top:14px;
+ border-top:1px solid #292929;
+}
+
+.price{
+ color:var(--gold-light);
+ font-size:16px;
+ font-weight:600;
+}
+
+.currency{font-size:9px;color:#aaa}
+
+.buy{
+ border:1px solid var(--gold);
+ background:transparent;
+ color:var(--gold);
+ padding:10px 13px;
+ font-size:9px;
+ letter-spacing:1px;
+ transition:.3s;
+}
+
+.buy:hover{
+ background:var(--gold);
+ color:#000;
+}
+
+.empty{
+ text-align:center;
+ padding:65px 20px;
+ color:#888;
+ width:100%;
+}
+
+.empty .symbol{
+ font-family:"Cormorant Garamond",serif;
+ font-size:55px;
+ color:var(--gold);
+ margin-bottom:15px;
+}
+
+.empty h3{
+ font-family:"Cormorant Garamond",serif;
+ font-size:27px;
+ font-weight:400;
+ color:#ddd;
+ margin-bottom:10px;
+}
+
+footer{
+ padding:45px 20px;
+ border-top:1px solid rgba(201,164,92,.2);
+ text-align:center;
+}
+
+footer h2{
+ font-family:"Cormorant Garamond",serif;
+ font-size:30px;
+ letter-spacing:5px;
+ color:var(--gold);
+}
+
+footer p{
+ color:#777;
+ font-size:9px;
+ letter-spacing:2px;
+ margin-top:15px;
+}
+
+/* WHATSAPP */
+
+.whatsapp{
+ position:fixed;
+ right:25px;
+ bottom:25px;
+ width:62px;height:62px;
+ background:#20c76a;
+ border-radius:50%;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ border:2px solid rgba(255,255,255,.5);
+ box-shadow:0 5px 25px rgba(32,199,106,.3);
+ z-index:20;
+ transition:.3s;
+ text-decoration:none;
+}
+
+.whatsapp svg{width:33px;height:33px;fill:white}
+
+.whatsapp:hover{transform:scale(1.1) rotate(-8deg)}
+
+.whatsapp:active{transform:scale(.82)}
+
+/* MODALES */
+
+.modal{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.88);
+ backdrop-filter:blur(12px);
+ z-index:50;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+ overflow-y:auto;
+}
+
+.modal.active{display:flex;animation:appear .3s ease}
+
+.modal-box{
+ width:100%;
+ max-width:510px;
+ background:#111;
+ border:1px solid rgba(201,164,92,.4);
+ padding:30px;
+ position:relative;
+ max-height:90vh;
+ overflow-y:auto;
+}
+
+.modal-box h2{
+ font-family:"Cormorant Garamond",serif;
+ font-size:32px;
+ font-weight:400;
+ color:var(--gold-light);
+ margin-bottom:22px;
+}
+
+.close{
+ position:absolute;
+ right:18px;top:15px;
+ background:none;
+ border:none;
+ color:#aaa;
+ font-size:25px;
+}
+
+.field{margin-bottom:17px}
+
+.field label{
+ display:block;
+ color:#b7a47e;
+ font-size:9px;
+ letter-spacing:2px;
+ margin-bottom:8px;
+}
+
+.field input,.field textarea,.field select{
+ width:100%;
+ padding:13px;
+ background:#1b1b1b;
+ color:white;
+ border:1px solid #343434;
+ outline:none;
+ font-size:12px;
+ border-radius:0;
+}
+
+.field input:focus,.field textarea:focus,.field select:focus{
+ border-color:var(--gold);
+}
+
+.field textarea{resize:vertical;min-height:75px}
+
+.primary{
+ width:100%;
+ padding:14px;
+ background:var(--gold);
+ color:#090909;
+ border:0;
+ font-size:10px;
+ font-weight:700;
+ letter-spacing:2px;
+ transition:.3s;
+}
+
+.primary:hover{background:var(--gold-light);transform:translateY(-2px)}
+
+.secondary{
+ width:100%;
+ margin-top:10px;
+ padding:12px;
+ background:transparent;
+ color:#aaa;
+ border:1px solid #444;
+ font-size:10px;
+}
+
+.preview{
+ width:100%;
+ height:160px;
+ object-fit:contain;
+ background:#1b1b1b;
+ display:none;
+ margin-bottom:15px;
+}
+
+.creator-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:20px;
+}
+
+.creator-heading h2{margin:0}
+
+.creator-heading span{
+ font-size:9px;
+ color:#70b89a;
+}
+
+.manage-list{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ margin-top:20px;
+}
+
+.manage-item{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:10px;
+ background:#1b1b1b;
+ border:1px solid #333;
+}
+
+.manage-item img{
+ width:48px;height:55px;
+ object-fit:cover;
+ background:#292929;
+}
+
+.manage-item .details{flex:1;min-width:0}
+
+.manage-item strong{font-size:11px;display:block}
+
+.manage-item small{color:#aaa;font-size:9px}
+
+.manage-actions{display:flex;gap:5px}
+
+.manage-actions button{
+ padding:8px;
+ font-size:9px;
+ border:1px solid #555;
+ background:transparent;
+ color:white;
+}
+
+.manage-actions .delete{color:#ed7777;border-color:#713c3c}
+
+#message{
+ font-size:10px;
+ margin-top:12px;
+ color:#d5b77b;
+ line-height:1.6;
+}
+
+@media(max-width:600px){
+ header{height:72px;padding:0 5%}
+ .logo{font-size:29px}
+ .status{font-size:8px}
+ .hero{min-height:350px;padding:70px 15px}
+ .section-heading{padding:0 5%}
+ .products{padding-left:5%;padding-right:5%}
+ .product{flex-basis:225px}
+ .product-image{height:240px}
+ .modal-box{padding:24px 19px}
+ .whatsapp{width:56px;height:56px;right:17px;bottom:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">
+  NOIR
+  <span>PERFUMERY</span>
+ </div>
+
+ <div class="header-right">
+  <span class="status">FRAGANCIAS · DISTINCIÓN</span>
+  <button class="creator-trigger" id="secretButton" aria-label="Acceso privado">✦</button>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="eyebrow">EL ARTE DE UNA FRAGANCIA</div>
+ <h1>Tu esencia.<br><span>Tu identidad.</span></h1>
+ <p>Descubre una selección de fragancias que expresan personalidad, elegancia y distinción.</p>
+ <div class="hero-line"></div>
+</section>
+
+<section class="catalog">
+ <div class="section-heading">
+  <div>
+   <p style="color:var(--gold);letter-spacing:4px;font-size:9px;margin-bottom:8px">COLECCIÓN</p>
+   <h2>Nuestros <span>perfumes</span></h2>
+  </div>
+  <div class="catalog-count" id="productCount">00 PRODUCTOS</div>
+ </div>
+
+ <div class="products" id="products">
+  <div class="empty">
+   <div class="symbol">N.</div>
+   <h3>Una nueva esencia está por llegar</h3>
+   <p>Próximamente descubrirás nuestra colección.</p>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <h2>NOIR</h2>
+ <p>LA ELEGANCIA SE RECUERDA</p>
+ <p style="margin-top:25px">© 2026 · PERFUMERY</p>
+</footer>
+
+<a class="whatsapp"
+ id="whatsappButton"
+ href="https://wa.me/59171128473"
+ target="_blank"
+ rel="noopener noreferrer"
+ aria-label="Contactar por WhatsApp">
+
+ <svg viewBox="0 0 32 32">
+  <path d="M16 .8C7.6.8.8 7.5.8 15.8c0 2.7.7 5.3 2.1 7.6L.7 31.2l8-2.1c2.2 1.2 4.7 1.8 7.2 1.8 8.4 0 15.2-6.8 15.2-15.1C31.1 7.5 24.3.8 16 .8zm0 27.5c-2.2 0-4.3-.6-6.2-1.7l-.5-.3-4.7 1.2 1.3-4.6-.3-.5c-1.2-1.9-1.8-4.1-1.8-6.3C3.8 9.2 9.3 3.7 16 3.7c6.7 0 12.2 5.4 12.2 12.1 0 6.8-5.5 12.5-12.2 12.5zm6.7-9.1c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.5-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-.9-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1 0 1.8 1.3 3.5 1.5 3.7.2.2 2.6 4 6.4 5.6.9.4 1.6.6 2.2.7.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.7.2-1.8-.1-.2-.3-.3-.7-.5z"/>
+ </svg>
+</a>
+
+<!-- MODAL CONTRASEÑA -->
+
+<div class="modal" id="loginModal">
+ <div class="modal-box">
+  <button class="close" onclick="closeModal('loginModal')">×</button>
+  <p class="eyebrow">ACCESO RESTRINGIDO</p>
+  <h2>Modo creador</h2>
+  <div class="field">
+   <label>CONTRASEÑA DE ACCESO</label>
+   <input type="password" id="password" placeholder="Introduce tu contraseña">
+  </div>
+  <button class="primary" onclick="login()">INGRESAR</button>
+  <p id="loginMessage"></p>
+ </div>
+</div>
+
+<!-- MODAL CREADOR -->
+
+<div class="modal" id="creatorModal">
+ <div class="modal-box" style="max-width:650px">
+  <button class="close" onclick="closeModal('creatorModal')">×</button>
+
+  <div class="creator-heading">
+   <h2>Panel creador</h2>
+   <span>● ADMINISTRADOR</span>
+  </div>
+
+  <p style="font-size:10px;color:#888;margin-bottom:25px">
+   Administra y publica tu colección de fragancias.
+  </p>
+
+  <form id="productForm">
+   <input type="hidden" id="editId">
+
+   <div class="field">
+    <label>NOMBRE DEL PERFUME</label>
+    <input id="name" required maxlength="70" placeholder="Ej. Nombre de la fragancia">
+   </div>
+
+   <div class="field">
+    <label>PRECIO (Bs)</label>
+    <input id="price" type="number" min="0" step="0.01" required placeholder="0.00">
+   </div>
+
+   <div class="field">
+    <label>ETIQUETA DE CLASIFICACIÓN</label>
+    <select id="tag">
+     <option value="EXCLUSIVO">EXCLUSIVO · Dorado</option>
+     <option value="CASUAL">CASUAL · Verde</option>
+     <option value="LIMITADO">LIMITADO · Rojo</option>
+     <option value="PREMIUM">PREMIUM · Violeta</option>
+     <option value="NUEVO">NUEVO · Azul</option>
+     <option value="CLASICO">CLÁSICO · Bronce</option>
+     <option value="ARABESCO">ARABESCO · Esmeralda</option>
+     <option value="UNISEX">UNISEX · Gris</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>DESCRIPCIÓN</label>
+    <textarea id="description" maxlength="300" placeholder="Detalles de la fragancia..."></textarea>
+   </div>
+
+   <div class="field">
+    <label>FOTOGRAFÍA DEL PRODUCTO</label>
+    <input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp">
+   </div>
+
+   <img id="preview" class="preview" alt="Vista previa">
+
+   <button type="submit" class="primary" id="saveButton">PUBLICAR PRODUCTO</button>
+   <button type="button" class="secondary" onclick="resetForm()">LIMPIAR FORMULARIO</button>
+  </form>
+
+  <p id="message"></p>
+
+  <div style="border-top:1px solid #333;margin-top:30px;padding-top:20px">
+   <p style="font-size:10px;letter-spacing:2px;color:var(--gold)">
+    PRODUCTOS PUBLICADOS
+   </p>
+   <div class="manage-list" id="manageList"></div>
+  </div>
+
+  <button class="secondary" onclick="logout()" style="margin-top:25px">
+   CERRAR SESIÓN DEL CREADOR
+  </button>
+ </div>
+</div>
+
+<script>
+// =====================================
+// CONFIGURACIÓN FIREBASE
+// =====================================
+
+const firebaseConfig = {
+ databaseURL: "https://aura-noir-d6af5-default-rtdb.firebaseio.com/"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const database = firebase.database();
+const productsRef = database.ref("noir_products");
+
+let productsData = {};
+let creatorUnlocked = false;
+let selectedImage = "";
+let clickCount = 0;
+let clickTimer = null;
+
+const PASSWORD = "GLENDO09";
+
+const productsContainer = document.getElementById("products");
+const productCount = document.getElementById("productCount");
+
+// =====================================
+// ACCESO SECRETO: CINCO CLICS
+// =====================================
+
+document.getElementById("secretButton").addEventListener("click", () => {
+ clickCount++;
+
+ clearTimeout(clickTimer);
+
+ clickTimer = setTimeout(() => {
+  clickCount = 0;
+ }, 1800);
+
+ if(clickCount >= 5){
+  clickCount = 0;
+  openModal("loginModal");
+ }
+});
+
+// =====================================
+// MODALES
+// =====================================
+
+function openModal(id){
+ document.getElementById(id).classList.add("active");
+}
+
+function closeModal(id){
+ document.getElementById(id).classList.remove("active");
+}
+
+// =====================================
+// LOGIN
+// =====================================
+
+function login(){
+ const password = document.getElementById("password").value;
+
+ if(password === PASSWORD){
+  creatorUnlocked = true;
+
+  document.getElementById("password").value = "";
+  document.getElementById("loginMessage").textContent = "";
+
+  closeModal("loginModal");
+  openModal("creatorModal");
+
+  renderManageList();
+ }else{
+  document.getElementById("loginMessage").textContent =
+   "Contraseña incorrecta. Inténtalo nuevamente.";
+ }
+}
+
+function logout(){
+ creatorUnlocked = false;
+ resetForm();
+ closeModal("creatorModal");
+}
+
+// =====================================
+// ESCAPAR TEXTO HTML
+// =====================================
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
+}
+
+// =====================================
+// RECIBIR CAMBIOS EN TIEMPO REAL
+// =====================================
+
+productsRef.on("value", snapshot => {
+ productsData = snapshot.val() || {};
+ renderProducts();
+
+ if(creatorUnlocked){
+  renderManageList();
+ }
+}, error => {
+ productsContainer.innerHTML =
+  '<div class="empty"><h3>No se pudo cargar el catálogo</h3><p>Comprueba tu conexión y la configuración de Firebase.</p></div>';
+ console.error(error);
+});
+
+// =====================================
+// MOSTRAR CATÁLOGO
+// =====================================
+
+function renderProducts(){
+ const products = Object.entries(productsData);
+
+ productCount.textContent =
+  String(products.length).padStart(2,"0") + " PRODUCTOS";
+
+ if(products.length === 0){
+  productsContainer.innerHTML = `
+   <div class="empty">
+    <div class="symbol">N.</div>
+    <h3>Una nueva esencia está por llegar</h3>
+    <p>Próximamente descubrirás nuestra colección.</p>
+   </div>`;
+  return;
+ }
+
+ productsContainer.innerHTML = products.map(([id,p],index) => `
+  <article class="product" style="animation-delay:${Math.min(index*.08,.6)}s">
+   <div class="product-image">
+    ${p.image
+     ? `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" loading="lazy">`
+     : `<span class="no-image">NOIR</span>`}
+    <span class="tag tag-${escapeHTML(p.tag)}">
+     ${escapeHTML(p.tag)}
+    </span>
+   </div>
+
+   <div class="product-info">
+    <h3>${escapeHTML(p.name)}</h3>
+    <p class="description">${escapeHTML(p.description || "Una fragancia para expresar tu esencia.")}</p>
+
+    <div class="product-bottom">
+     <div class="price">
+      ${Number(p.price).toFixed(2)}
+      <span class="currency">Bs</span>
+     </div>
+
+     <button class="buy" onclick="orderProduct('${id}')">
+      CONSULTAR
+     </button>
+    </div>
+   </div>
+  </article>
+ `).join("");
+}
+
+// =====================================
+// BOTÓN DE PEDIDO WHATSAPP
+// =====================================
+
+function orderProduct(id){
+ const p = productsData[id];
+ if(!p)return;
+
+ const text = `Hola, estoy interesado/a en el perfume ${p.name}, con precio de Bs ${Number(p.price).toFixed(2)}. ¿Podrían darme más información?`;
+
+ const url = "https://wa.me/59171128473?text=" + encodeURIComponent(text);
+
+ window.open(url,"_blank");
+}
+
+// =====================================
+// PREVISUALIZAR IMAGEN
+// =====================================
+
+document.getElementById("imageFile").addEventListener("change", event => {
+ const file = event.target.files[0];
+
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Selecciona una imagen válida.");
+  event.target.value = "";
+  return;
+ }
+
+ if(file.size > 12 * 1024 * 1024){
+  alert("La imagen original no debe superar los 12 MB.");
+  event.target.value = "";
+  return;
+ }
+
+ const reader = new FileReader();
+
+ reader.onload = e => {
+  const preview = document.getElementById("preview");
+  preview.src = e.target.result;
+  preview.style.display = "block";
+ };
+
+ reader.readAsDataURL(file);
+});
+
+// =====================================
+// COMPRIMIR IMAGEN PARA FIREBASE
+// =====================================
+
+function compressImage(file){
+ return new Promise((resolve,reject) => {
+  const reader = new FileReader();
+
+  reader.onload = e => {
+   const img = new Image();
+
+   img.onload = () => {
+    const canvas = document.createElement("canvas");
+
+    const max = 1000;
+    let width = img.width;
+    let height = img.height;
+
+    if(width > max || height > max){
+     const ratio = Math.min(max/width,max/height);
+     width = Math.round(width*ratio);
+     height = Math.round(height*ratio);
+    }
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img,0,0,width,height);
+
+    resolve(canvas.toDataURL("image/jpeg",0.72));
+   };
+
+   img.onerror = reject;
+   img.src = e.target.result;
+  };
+
+  reader.onerror = reject;
+  reader.readAsDataURL(file);
+ });
+}
+
+// =====================================
+// PUBLICAR O EDITAR PRODUCTOS
+// =====================================
+
+document.getElementById("productForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ if(!creatorUnlocked)return;
+
+ const saveButton = document.getElementById("saveButton");
+ const message = document.getElementById("message");
+
+ saveButton.disabled = true;
+ saveButton.textContent = "PUBLICANDO...";
+ message.textContent = "";
+
+ try{
+  const editId = document.getElementById("editId").value;
+  const file = document.getElementById("imageFile").files[0];
+
+  let image = selectedImage;
+
+  if(file){
+   image = await compressImage(file);
+
+   // Límite preventivo para cada fotografía.
+   if(image.length > 900000){
+    throw new Error("La imagen sigue siendo demasiado grande. Selecciona otra fotografía.");
+   }
+  }
+
+  const existing = editId ? productsData[editId] : null;
+
+  const product = {
+   name:document.getElementById("name").value.trim(),
+   price:Number(document.getElementById("price").value),
+   tag:document.getElementById("tag").value,
+   description:document.getElementById("description").value.trim(),
+   image:image || "",
+   updatedAt:Date.now()
+  };
+
+  if(!product.name || !Number.isFinite(product.price) || product.price < 0){
+   throw new Error("Completa correctamente el nombre y el precio.");
+  }
+
+  if(!file && !image && existing){
+   product.image = existing.image || "";
+  }
+
+  if(editId){
+   await productsRef.child(editId).update(product);
+   message.textContent = "Producto actualizado correctamente.";
+  }else{
+   product.createdAt = Date.now();
+   await productsRef.push(product);
+   message.textContent = "¡Producto publicado correctamente!";
+  }
+
+  resetForm(false);
+
+ }catch(error){
+  console.error(error);
+  message.textContent = error.message || "No se pudo guardar el producto. Revisa Firebase.";
+ }finally{
+  saveButton.disabled = false;
+  saveButton.textContent = "PUBLICAR PRODUCTO";
+ }
+});
+
+// =====================================
+// EDITAR PRODUCTO
+// =====================================
+
+function editProduct(id){
+ if(!creatorUnlocked)return;
+
+ const p = productsData[id];
+ if(!p)return;
+
+ document.getElementById("editId").value = id;
+ document.getElementById("name").value = p.name;
+ document.getElementById("price").value = p.price;
+ document.getElementById("tag").value = p.tag;
+ document.getElementById("description").value = p.description || "";
+
+ selectedImage = p.image || "";
+
+ const preview = document.getElementById("preview");
+
+ if(selectedImage){
+  preview.src = selectedImage;
+  preview.style.display = "block";
+ }else{
+  preview.style.display = "none";
+ }
+
+ document.getElementById("saveButton").textContent = "GUARDAR CAMBIOS";
+
+ document.getElementById("message").textContent =
+  "Editando: " + p.name;
+
+ document.getElementById("productForm").scrollIntoView({
+  behavior:"smooth"
+ });
+}
+
+// =====================================
+// ELIMINAR PRODUCTO
+// =====================================
+
+async function deleteProduct(id){
+ if(!creatorUnlocked)return;
+
+ const p = productsData[id];
+ if(!p)return;
+
+ if(!confirm(`¿Deseas eliminar "${p.name}" del catálogo?`))return;
+
+ try{
+  await productsRef.child(id).remove();
+
+  document.getElementById("message").textContent =
+   "Producto eliminado correctamente.";
+
+  if(document.getElementById("editId").value === id){
+   resetForm(false);
+  }
+ }catch(error){
+  document.getElementById("message").textContent =
+   "No se pudo eliminar. Revisa los permisos de Firebase.";
+ }
+}
+
+// =====================================
+// LISTA DE ADMINISTRACIÓN
+// =====================================
+
+function renderManageList(){
+ const list = document.getElementById("manageList");
+
+ const products = Object.entries(productsData);
+
+ if(products.length === 0){
+  list.innerHTML = `
+   <p style="font-size:11px;color:#777;padding:15px 0">
+    Todavía no has publicado ningún perfume.
+   </p>`;
+  return;
+ }
+
+ list.innerHTML = products.map(([id,p]) => `
+  <div class="manage-item">
+   ${p.image
+    ? `<img src="${escapeHTML(p.image)}" alt="">`
+    : `<div style="width:48px;height:55px;background:#292929;display:grid;place-items:center;color:var(--gold)">N.</div>`}
+
+   <div class="details">
+    <strong>${escapeHTML(p.name)}</strong>
+    <small>Bs ${Number(p.price).toFixed(2)} · ${escapeHTML(p.tag)}</small>
+   </div>
+
+   <div class="manage-actions">
+    <button onclick="editProduct('${id}')">EDITAR</button>
+    <button class="delete" onclick="deleteProduct('${id}')">✕</button>
+   </div>
+  </div>
+ `).join("");
+}
+
+// =====================================
+// LIMPIAR FORMULARIO
+// =====================================
+
+function resetForm(clearMessage=true){
+ document.getElementById("productForm").reset();
+ document.getElementById("editId").value = "";
+
+ selectedImage = "";
+
+ const preview = document.getElementById("preview");
+ preview.src = "";
+ preview.style.display = "none";
+
+ document.getElementById("saveButton").textContent =
+  "PUBLICAR PRODUCTO";
+
+ if(clearMessage){
+  document.getElementById("message").textContent = "";
+ }
+}
+</script>
+
+</body>
+</html>
